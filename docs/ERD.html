@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ERD - Spice Software Studio India sales schema</title>
+<style>
+  @page { size: A4 landscape; margin: 12mm; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #222; margin: 0; }
+  h1 { font-size: 18px; margin: 0 0 2px; }
+  .sub { font-size: 11px; color: #555; margin-bottom: 8px; }
+  svg text { font-family: "Segoe UI", Arial, sans-serif; }
+  .hdr { font-size: 13px; font-weight: 600; fill: #fff; }
+  .col { font-size: 11.5px; fill: #222; }
+  .key { font-size: 10px; fill: #555; font-weight: 600; }
+  .card { font-size: 11px; fill: #333; font-weight: 600; }
+  .rel { font-size: 10.5px; fill: #444; font-style: italic; }
+  table { border-collapse: collapse; font-size: 11px; margin-top: 6px; width: 100%; }
+  th, td { border: 1px solid #bbb; padding: 3px 6px; text-align: left; vertical-align: top; }
+  th { background: #eee; }
+  .page2 { page-break-before: always; }
+  h2 { font-size: 14px; margin: 10px 0 4px; }
+  p, li { font-size: 11.5px; line-height: 1.45; margin: 3px 0; }
+</style>
+</head>
+<body>
+<h1>Entity Relationship Diagram: normalized sales schema (3NF)</h1>
+<div class="sub">Spice Software Studio India | Job xbmkVOBGTVK9hVYtNMaS | SQLite 3 | Crow's foot notation. PK = primary key, FK = foreign key.</div>
+
+<svg viewBox="0 0 1060 470" width="100%" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="many" viewBox="0 0 16 16" refX="15" refY="8" markerWidth="16" markerHeight="16" orient="auto-start-reverse">
+      <path d="M15 8 L1 1 M15 8 L1 8 M15 8 L1 15" stroke="#333" stroke-width="1.4" fill="none"/>
+    </marker>
+  </defs>
+
+  <!-- categories -->
+  <g transform="translate(20,40)">
+    <rect width="230" height="96" fill="#fff" stroke="#2f5d8a" stroke-width="1.5"/>
+    <rect width="230" height="26" fill="#2f5d8a"/>
+    <text x="10" y="18" class="hdr">categories</text>
+    <text x="10" y="46" class="key">PK</text><text x="40" y="46" class="col">category_code  TEXT</text>
+    <text x="40" y="66" class="col">category_name  TEXT  UNIQUE</text>
+    <text x="10" y="86" class="col" fill="#777" style="fill:#777">3 rows</text>
+  </g>
+
+  <!-- products -->
+  <g transform="translate(20,250)">
+    <rect width="230" height="116" fill="#fff" stroke="#2f5d8a" stroke-width="1.5"/>
+    <rect width="230" height="26" fill="#2f5d8a"/>
+    <text x="10" y="18" class="hdr">products</text>
+    <text x="10" y="46" class="key">PK</text><text x="40" y="46" class="col">product_id  INTEGER</text>
+    <text x="40" y="66" class="col">product_name  TEXT</text>
+    <text x="10" y="86" class="key">FK</text><text x="40" y="86" class="col">category_code  TEXT</text>
+    <text x="10" y="106" style="fill:#777" class="col">6 rows</text>
+  </g>
+
+  <!-- order_lines -->
+  <g transform="translate(400,250)">
+    <rect width="260" height="136" fill="#fff" stroke="#2f5d8a" stroke-width="1.5"/>
+    <rect width="260" height="26" fill="#2f5d8a"/>
+    <text x="10" y="18" class="hdr">order_lines</text>
+    <text x="10" y="46" class="key">PK,FK</text><text x="52" y="46" class="col">order_id  INTEGER</text>
+    <text x="10" y="66" class="key">PK,FK</text><text x="52" y="66" class="col">product_id  INTEGER</text>
+    <text x="52" y="86" class="col">quantity  INTEGER  (&gt; 0)</text>
+    <text x="52" y="106" class="col">unit_price_paise  INTEGER  (&gt;= 0)</text>
+    <text x="10" y="126" style="fill:#777" class="col">1500 rows (one per source line)</text>
+  </g>
+
+  <!-- orders -->
+  <g transform="translate(400,30)">
+    <rect width="260" height="136" fill="#fff" stroke="#2f5d8a" stroke-width="1.5"/>
+    <rect width="260" height="26" fill="#2f5d8a"/>
+    <text x="10" y="18" class="hdr">orders</text>
+    <text x="10" y="46" class="key">PK</text><text x="40" y="46" class="col">order_id  INTEGER</text>
+    <text x="40" y="66" class="col">order_date  TEXT (ISO date)</text>
+    <text x="10" y="86" class="key">FK</text><text x="40" y="86" class="col">customer_id  INTEGER</text>
+    <text x="40" y="106" class="col">order_status  TEXT (paid|pending|cancelled)</text>
+    <text x="10" y="126" style="fill:#777" class="col">600 rows</text>
+  </g>
+
+  <!-- customers -->
+  <g transform="translate(800,40)">
+    <rect width="240" height="116" fill="#fff" stroke="#2f5d8a" stroke-width="1.5"/>
+    <rect width="240" height="26" fill="#2f5d8a"/>
+    <text x="10" y="18" class="hdr">customers</text>
+    <text x="10" y="46" class="key">PK</text><text x="40" y="46" class="col">customer_id  INTEGER</text>
+    <text x="40" y="66" class="col">customer_name  TEXT</text>
+    <text x="40" y="86" class="col">customer_city  TEXT</text>
+    <text x="10" y="106" style="fill:#777" class="col">80 rows</text>
+  </g>
+
+  <!-- categories 1 -> N products -->
+  <line x1="135" y1="136" x2="135" y2="250" stroke="#333" stroke-width="1.4" marker-end="url(#many)"/>
+  <path d="M125 146 L145 146 M125 152 L145 152" stroke="#333" stroke-width="1.4"/>
+  <text x="145" y="198" class="rel">classifies</text>
+  <text x="112" y="160" class="card">1</text><text x="108" y="242" class="card">0..N</text>
+
+  <!-- products 1 -> N order_lines -->
+  <line x1="250" y1="315" x2="400" y2="315" stroke="#333" stroke-width="1.4" marker-end="url(#many)"/>
+  <path d="M260 305 L260 325 M266 305 L266 325" stroke="#333" stroke-width="1.4"/>
+  <text x="290" y="308" class="rel">appears on</text>
+  <text x="256" y="340" class="card">1</text><text x="360" y="340" class="card">0..N</text>
+
+  <!-- orders 1 -> N order_lines -->
+  <line x1="530" y1="166" x2="530" y2="250" stroke="#333" stroke-width="1.4" marker-end="url(#many)"/>
+  <path d="M520 176 L540 176 M520 182 L540 182" stroke="#333" stroke-width="1.4"/>
+  <text x="540" y="214" class="rel">contains</text>
+  <text x="508" y="190" class="card">1</text><text x="494" y="242" class="card">1..N</text>
+
+  <!-- customers 1 -> N orders -->
+  <line x1="800" y1="98" x2="660" y2="98" stroke="#333" stroke-width="1.4" marker-end="url(#many)"/>
+  <path d="M790 88 L790 108 M784 88 L784 108" stroke="#333" stroke-width="1.4"/>
+  <text x="700" y="90" class="rel">places</text>
+  <text x="770" y="124" class="card">1</text><text x="664" y="124" class="card">0..N</text>
+</svg>
+
+<table>
+  <tr><th>Relationship</th><th>Cardinality</th><th>Enforced by</th></tr>
+  <tr><td>customers to orders</td><td>One customer places zero or many orders. Each order belongs to exactly one customer.</td><td>orders.customer_id FK, NOT NULL, ON DELETE RESTRICT</td></tr>
+  <tr><td>orders to order_lines</td><td>One order has one or many lines. Each line belongs to exactly one order.</td><td>order_lines.order_id FK, NOT NULL, ON DELETE CASCADE</td></tr>
+  <tr><td>products to order_lines</td><td>One product appears on zero or many lines. Each line is for exactly one product.</td><td>order_lines.product_id FK, NOT NULL, ON DELETE RESTRICT</td></tr>
+  <tr><td>categories to products</td><td>One category has zero or many products. Each product has exactly one category.</td><td>products.category_code FK, NOT NULL, ON DELETE RESTRICT</td></tr>
+  <tr><td>orders and products (many to many)</td><td>An order can hold many distinct products and a product can be in many orders.</td><td>Resolved by order_lines with composite PK (order_id, product_id)</td></tr>
+</table>
+
+<div class="page2">
+<h2>Functional dependencies found in sales_flat</h2>
+<p>Each source row is one product line within an order. The candidate key of the flat table is (order_id, product_id). All 1500 rows were checked against the dependencies below and none were violated.</p>
+<table>
+  <tr><th>Dependency</th><th>Type in the flat table</th><th>Resolved in</th></tr>
+  <tr><td>order_id, product_id &rarr; quantity, unit_price_paise</td><td>Full dependency on the key</td><td>order_lines</td></tr>
+  <tr><td>order_id &rarr; order_date, customer_id, order_status</td><td>Partial dependency (part of the key)</td><td>orders</td></tr>
+  <tr><td>product_id &rarr; product_name, category_code</td><td>Partial dependency (part of the key)</td><td>products</td></tr>
+  <tr><td>customer_id &rarr; customer_name, customer_city</td><td>Transitive (order_id &rarr; customer_id &rarr; name, city)</td><td>customers</td></tr>
+  <tr><td>category_code &rarr; category_name</td><td>Transitive (product_id &rarr; category_code &rarr; category_name)</td><td>categories</td></tr>
+</table>
+
+<h2>Normalization steps</h2>
+<p><b>1NF.</b> The source already has atomic values and no repeating column groups. Each row is identified by (order_id, product_id), which is unique across all 1500 rows. Money is kept as integer paise.</p>
+<p><b>2NF.</b> Order attributes depend only on order_id and product attributes depend only on product_id. These partial dependencies were removed by creating orders and products. Only quantity and unit_price_paise depend on the full key, so they stay in order_lines.</p>
+<p><b>3NF.</b> Customer name and city depend on customer_id, and category name depends on category_code. Neither is a key of the table they were in, so they were moved to customers and categories. No non-key column now depends on another non-key column.</p>
+
+<h2>Design decisions</h2>
+<ul>
+  <li>unit_price_paise stays on order_lines. In the current data each product has one price, but the data dictionary says it is the historical price charged on the line. Moving it to products would lose history as soon as a price changes.</li>
+  <li>order_status is on orders because the business rule says it applies to the whole order.</li>
+  <li>customer_city is treated as the current account city, so it lives on customers. If the client later needs the city at the time of order, it would need to be copied onto orders.</li>
+  <li>order_lines is a WITHOUT ROWID table clustered on (order_id, product_id), so the lines of one order are stored together and read through the primary key.</li>
+  <li>Indexes are limited to two: orders (customer_id, order_date, order_id) for customer history, and order_lines (product_id) for foreign key enforcement. The other lookups already use primary keys. The reasoning against each query plan is in the performance report.</li>
+  <li>The view v_sales_flat rebuilds the original 12 columns for reporting and for the lossless check.</li>
+</ul>
+</div>
+</body>
+</html>

@@ -1,0 +1,44 @@
+﻿Environment: Windows-11-10.0.26300-SP0 | Python 3.15.2 | SQLite 3.53.4
+
+Row counts
+  categories   3
+  products     6
+  customers    80
+  orders       600
+  order_lines  1500
+  legacy sales_flat 1500
+
+[PASS] Rebuilt view has the 12 source columns in source order
+[PASS] CSV has 1500 lines  (1500)
+[PASS] Rebuilt line count equals CSV  (1500 vs 1500)
+[PASS] Rebuilt tuples equal CSV tuples (sorted, typed)
+[PASS] Rebuilt tuples equal legacy.sales_flat
+[PASS] Total value preserved (sum quantity x unit_price_paise)
+
+[PASS] Three queries in each file
+[PASS] Order detail: same columns, same rows, same order  (3 rows)
+[PASS] Customer history: same columns, same rows, same order  (24 rows)
+[PASS] Paid revenue by category: same columns, same rows, same order  (3 rows)
+
+[PASS] PRAGMA integrity_check
+[PASS] PRAGMA foreign_key_check
+
+[PASS] foreign_keys enabled on test connection
+[PASS] Rejects order line with unknown order_id  (FOREIGN KEY constraint failed)
+[PASS] Rejects order line with unknown product_id  (FOREIGN KEY constraint failed)
+[PASS] Rejects duplicate (order_id, product_id) line  (UNIQUE constraint failed: order_lines.order_id, order_lines.product_id)
+[PASS] Rejects quantity zero  (CHECK constraint failed: typeof(quantity) = 'integer' AND quantity > 0)
+[PASS] Rejects negative price  (CHECK constraint failed: typeof(unit_price_paise) = 'integer' AND unit_price_paise >= 0)
+[PASS] Rejects non-integer price  (CHECK constraint failed: typeof(unit_price_paise) = 'integer' AND unit_price_paise >= 0)
+[PASS] Rejects order with unknown customer_id  (FOREIGN KEY constraint failed)
+[PASS] Rejects order with invalid status  (CHECK constraint failed: order_status IN ('paid', 'pending', 'cancelled'))
+[PASS] Rejects order with non-ISO date  (CHECK constraint failed: date(order_date) IS order_date)
+[PASS] Rejects order with impossible date  (CHECK constraint failed: date(order_date) IS order_date)
+[PASS] Rejects product with unknown category  (FOREIGN KEY constraint failed)
+[PASS] Rejects null customer name  (NOT NULL constraint failed: customers.customer_name)
+[PASS] Rejects delete customer that has orders  (FOREIGN KEY constraint failed)
+[PASS] Rejects delete product used on lines  (FOREIGN KEY constraint failed)
+[PASS] Rejects delete category used by products  (FOREIGN KEY constraint failed)
+[PASS] Accepts a valid new order and line
+
+RESULT: ALL CHECKS PASSED

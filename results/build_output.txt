@@ -1,0 +1,8 @@
+﻿categories       3 rows
+products         6 rows
+customers       80 rows
+orders         600 rows
+order_lines   1500 rows
+foreign_key_check: ok
+integrity_check:   ok
+Built normalized.sqlite3

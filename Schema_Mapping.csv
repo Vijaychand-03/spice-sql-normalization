@@ -1,0 +1,13 @@
+source_column,target_table,target_column,data_type,transformation_or_key_notes
+order_id,orders; order_lines,order_id,INTEGER,"PK of orders. Part of composite PK (order_id, product_id) in order_lines and FK to orders. Copied as is. 600 distinct orders."
+order_date,orders,order_date,TEXT (ISO YYYY-MM-DD),"Depends only on order_id (order_id -> order_date), so moved to orders to remove the 2NF partial dependency. CHECK date(order_date) IS order_date rejects invalid dates."
+customer_id,customers; orders,customer_id,INTEGER,"PK of customers. FK in orders (order_id -> customer_id). Indexed in orders with order_date for customer history lookups. 80 distinct customers."
+customer_name,customers,customer_name,TEXT,"customer_id -> customer_name. Transitive through order_id, so moved to customers (3NF). Stored once per customer instead of once per line."
+customer_city,customers,customer_city,TEXT,"customer_id -> customer_city (current account city). Transitive through order_id, moved to customers (3NF)."
+product_id,products; order_lines,product_id,INTEGER,"PK of products. Part of composite PK in order_lines and FK to products. Indexed in order_lines for FK enforcement. 6 distinct products."
+product_name,products,product_name,TEXT,"product_id -> product_name. Depends on part of the line key only (2NF), moved to products."
+category_code,categories; products,category_code,TEXT,"PK of categories. FK in products (product_id -> category_code). Uppercase code check. 3 distinct categories."
+category_name,categories,category_name,TEXT,"category_code -> category_name. Transitive through product_id (product_id -> category_code -> category_name), moved to categories (3NF). UNIQUE."
+quantity,order_lines,quantity,INTEGER,"Depends on the full line key (order_id, product_id). Kept on order_lines. CHECK integer and > 0."
+unit_price_paise,order_lines,unit_price_paise,INTEGER (paise),"Depends on the full line key. Kept on order_lines because it is the historical price charged on the line, not a catalogue price. Integer paise, CHECK integer and >= 0. No conversion applied."
+order_status,orders,order_status,TEXT,"Applies to the whole order (order_id -> order_status), moved to orders (2NF). CHECK IN ('paid','pending','cancelled')."

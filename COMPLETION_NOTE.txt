@@ -1,0 +1,34 @@
+COMPLETION NOTE
+Job ID: xbmkVOBGTVK9hVYtNMaS
+Client: Spice Software Studio India
+Task: Normalize sales_flat to 3NF and validate lookups below 50 ms
+Date: 03 December 2026
+
+Repository URL: <add GitHub link here>
+Google Drive folder: <add Drive link here>
+
+FILES
+- docs/ERD.pdf
+- docs/Performance_Validation_Report.pdf
+- normalized_schema.sql
+- migration.sql
+- build_normalized_db.py
+- normalized_queries.sql
+- verify_normalized_db.py
+- normalized.sqlite3
+- Schema_Mapping.csv (all 12 source columns)
+- Performance_Log.csv
+- README.md
+- results/ (build, verification, benchmark and environment output)
+- Client inputs, unchanged: legacy.sqlite3, Data_Matrix.csv, legacy_schema.sql, legacy_queries.sql, benchmark.py, DATA_DICTIONARY.md
+
+TEST STATUS (actual)
+- Build: 3 categories, 6 products, 80 customers, 600 orders, 1500 order lines. foreign_key_check ok, integrity_check ok.
+- Verification: all checks passed. All 1500 lines rebuild exactly against the CSV and the legacy table. The three normalized queries return the same columns, rows and order as the baseline. 15 invalid data cases rejected.
+- Benchmark (30 runs each, benchmark.py unchanged): normalized medians 0.0589, 0.1027 and 0.2984 ms. Highest single run 0.3998 ms. 50 ms target met for all executions.
+- legacy.sqlite3 was not modified (same file hash before and after).
+
+LIMITATIONS
+- Timings are from one laptop with 1500 rows. No larger volume load test was run.
+- customer_city is kept as the current city only, as the data dictionary states.
+- Schema targets SQLite. Another engine would need small type changes.

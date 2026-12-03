@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Performance Validation Report - Spice Software Studio India</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #222; font-size: 11.5px; line-height: 1.5; margin: 0; }
+  h1 { font-size: 19px; margin: 0 0 2px; }
+  .sub { color: #555; margin-bottom: 14px; }
+  h2 { font-size: 14px; margin: 18px 0 6px; border-bottom: 1px solid #ccc; padding-bottom: 2px; }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0 8px; }
+  th, td { border: 1px solid #bbb; padding: 3px 6px; text-align: left; vertical-align: top; }
+  th { background: #eee; }
+  td.n { text-align: right; font-variant-numeric: tabular-nums; }
+  pre { background: #f5f5f5; border: 1px solid #ddd; padding: 6px 8px; font-size: 9.5px; line-height: 1.35; white-space: pre-wrap; word-break: break-all; }
+  code { font-family: Consolas, monospace; font-size: 10.5px; }
+  .pass { color: #1a7f37; font-weight: 600; }
+  p { margin: 4px 0; }
+</style>
+</head>
+<body>
+<h1>Performance Validation Report</h1>
+<div class="sub">SQL normalization of sales_flat to 3NF | Spice Software Studio India | Job xbmkVOBGTVK9hVYtNMaS | 03 December 2026</div>
+
+<h2>1. Summary</h2>
+<p>The flat table sales_flat (1500 lines) was split into five tables: categories, products, customers, orders and order_lines. All 1500 source lines rebuild exactly from the new tables, the three baseline queries return identical results, and integrity and foreign key checks are clean.</p>
+<p>Every measured execution of the three normalized queries was below 0.41 ms on the test machine. That is well under the 50 ms target. These are local measurements on a small dataset and are not a guarantee for production.</p>
+<table>
+  <tr><th>Check</th><th>Result</th></tr>
+  <tr><td>Lossless reconstruction (1500 lines vs CSV and legacy table)</td><td class="pass">PASS</td></tr>
+  <tr><td>Query results equal to baseline (all 3, row by row, same order)</td><td class="pass">PASS</td></tr>
+  <tr><td>PRAGMA integrity_check / foreign_key_check</td><td class="pass">ok / no violations</td></tr>
+  <tr><td>Invalid data rejected (15 test cases)</td><td class="pass">15 of 15 rejected</td></tr>
+  <tr><td>All normalized executions below 50 ms (90 runs)</td><td class="pass">PASS (max 0.3998 ms)</td></tr>
+</table>
+
+<h2>2. Environment</h2>
+<table>
+  <tr><td>OS</td><td>Microsoft Windows 11 Home Single Language (build 10.0.26300)</td></tr>
+  <tr><td>CPU / RAM</td><td>AMD Ryzen 5 7520U with Radeon Graphics / 15.2 GB</td></tr>
+  <tr><td>Python / SQLite</td><td>Python 3.15.2 / SQLite 3.53.4 (Python sqlite3 module)</td></tr>
+  <tr><td>Benchmark tool</td><td>Supplied benchmark.py, unchanged. Database opened read-only, foreign keys ON, 30 runs per query, fetch time included, connection time excluded.</td></tr>
+  <tr><td>Run time</td><td>03 December 2026, 12:43 IST, on a laptop with normal background load</td></tr>
+</table>
+
+<h2>3. Row counts</h2>
+<table>
+  <tr><th>Table</th><th>Rows</th><th>Key</th></tr>
+  <tr><td>sales_flat (legacy)</td><td class="n">1500</td><td>none declared, candidate key (order_id, product_id)</td></tr>
+  <tr><td>categories</td><td class="n">3</td><td>category_code</td></tr>
+  <tr><td>products</td><td class="n">6</td><td>product_id</td></tr>
+  <tr><td>customers</td><td class="n">80</td><td>customer_id</td></tr>
+  <tr><td>orders</td><td class="n">600</td><td>order_id</td></tr>
+  <tr><td>order_lines</td><td class="n">1500</td><td>(order_id, product_id)</td></tr>
+</table>
+<p>Database file size went from 143,360 bytes (legacy) to 122,880 bytes (normalized, including the two indexes and planner statistics). Customer, product and category text is now stored once per entity instead of once per line.</p>
+
+<h2>4. Timings (ms, 30 runs each)</h2>
+<table>
+  <tr><th>Query</th><th>Rows</th><th>Legacy median</th><th>Legacy p95</th><th>Legacy max</th><th>Normalized median</th><th>Normalized p95</th><th>Normalized max</th><th>&lt; 50 ms</th></tr>
+  <tr><td>1. Order detail (order_id = 101)</td><td class="n">3</td><td class="n">0.1110</td><td class="n">0.1249</td><td class="n">0.1393</td><td class="n">0.0589</td><td class="n">0.0751</td><td class="n">0.1804</td><td class="pass">Yes</td></tr>
+  <tr><td>2. Customer history (customer_id = 17)</td><td class="n">24</td><td class="n">0.1595</td><td class="n">0.1783</td><td class="n">0.1800</td><td class="n">0.1027</td><td class="n">0.1280</td><td class="n">0.1674</td><td class="pass">Yes</td></tr>
+  <tr><td>3. Paid revenue by category</td><td class="n">3</td><td class="n">0.2833</td><td class="n">0.3962</td><td class="n">0.5034</td><td class="n">0.2984</td><td class="n">0.3622</td><td class="n">0.3998</td><td class="pass">Yes</td></tr>
+</table>
+<p>The two lookups got faster because they moved from full table scans to key searches. Order detail dropped from 0.111 ms to 0.059 ms (about 47 percent) and customer history from 0.160 ms to 0.103 ms (about 36 percent). The aggregate is about the same (0.283 ms vs 0.298 ms median). It now joins three tables, but each join is a primary key lookup. At this data size the difference is within run to run noise.</p>
+<p>The gap will widen as data grows. The legacy lookups scan every line, so their cost grows with the table. The normalized lookups search a B-tree, so their cost grows only with the log of the table size plus the rows returned. This was not load tested at larger volumes and that is listed under limitations.</p>
+
+<h2>5. Query plans and index decisions</h2>
+<table>
+  <tr><th>Query</th><th>Legacy plan</th><th>Normalized plan</th></tr>
+  <tr><td>1</td><td>SCAN sales_flat, USE TEMP B-TREE FOR ORDER BY</td><td>SEARCH o (integer PK), c (integer PK), l USING PRIMARY KEY (order_id=?), p (integer PK), cat (PK autoindex). Lines come out in product_id order from the PK, so no sort.</td></tr>
+  <tr><td>2</td><td>SCAN sales_flat, USE TEMP B-TREE FOR ORDER BY</td><td>SEARCH c (integer PK), o USING INDEX idx_orders_customer_id_order_date (customer_id=?), l USING PRIMARY KEY, p, cat by PK. No sort step, the index returns orders by date and order_id.</td></tr>
+  <tr><td>3</td><td>SCAN sales_flat, USE TEMP B-TREE FOR GROUP BY</td><td>SCAN o (600 rows), l USING PRIMARY KEY (order_id=?), p by integer PK, USE TEMP B-TREE FOR GROUP BY</td></tr>
+</table>
+<p><b>idx_orders_customer_id_order_date (customer_id, order_date, order_id).</b> Used by query 2, where it replaces a full scan and also removes the ORDER BY sort. It also serves the foreign key from orders to customers.</p>
+<p><b>idx_order_lines_product_id (product_id).</b> Not used by the three report queries. It is there so SQLite does not have to scan all order lines to check the foreign key whenever a product is updated or deleted. SQLite documents this as needed for child key columns.</p>
+<p><b>Indexes left out on purpose.</b> No index on orders.order_status. Paid orders are 200 of 600, so an index would still read a third of the table and the planner prefers the scan. No index on products.category_code, because there are only 6 products. Order lookups need no extra index because order_lines is a WITHOUT ROWID table clustered on (order_id, product_id). That keeps write cost and file size low.</p>
+
+<h2>6. Correctness and integrity checks</h2>
+<p>Run with <code>python verify_normalized_db.py</code>. Full output is in results/verification_output.txt.</p>
+<ul>
+  <li>The view v_sales_flat joins the five tables back into the original 12 columns. Its 1500 rows were sorted and compared as typed tuples with Data_Matrix.csv and with legacy.sales_flat. Both match exactly. Total value (sum of quantity times unit_price_paise) is unchanged.</li>
+  <li>Each baseline query was run on legacy.sqlite3 and its normalized version on normalized.sqlite3. Column names, rows and row order were compared directly, not just counts. All three match.</li>
+  <li>PRAGMA integrity_check returned ok. PRAGMA foreign_key_check returned no rows.</li>
+  <li>On an in-memory copy with foreign keys ON, these were all rejected: unknown order, product, customer or category keys, duplicate order line, quantity 0, negative or non-integer price, invalid status, non-ISO and impossible dates, NULL name, and deleting a customer, product or category that is still referenced. A valid new order and line was accepted.</li>
+  <li>The migration loads parent tables with SELECT DISTINCT under primary keys. If a key ever had two different values (for example one customer with two cities), the load fails and rolls back. It did not fail, which confirms the functional dependencies hold in the source.</li>
+  <li>legacy.sqlite3 was opened read-only throughout. Its file hash is the same before and after the build.</li>
+</ul>
+
+<h2>7. Command output</h2>
+<p><code>python benchmark.py legacy.sqlite3 legacy_queries.sql</code></p>
+<pre>{"query": 1, "rows": 3, "median_ms": 0.111, "p95_ms": 0.1249, "max_ms": 0.1393, "plan": [[3, 0, 216, "SCAN sales_flat"], [22, 0, 0, "USE TEMP B-TREE FOR ORDER BY"]]}
+{"query": 2, "rows": 24, "median_ms": 0.15949999999999998, "p95_ms": 0.1783, "max_ms": 0.18, "plan": [[3, 0, 216, "SCAN sales_flat"], [22, 0, 0, "USE TEMP B-TREE FOR ORDER BY"]]}
+{"query": 3, "rows": 3, "median_ms": 0.28325, "p95_ms": 0.3962, "max_ms": 0.5034, "plan": [[7, 0, 216, "SCAN sales_flat"], [11, 0, 0, "USE TEMP B-TREE FOR GROUP BY"]]}</pre>
+<p><code>python benchmark.py normalized.sqlite3 normalized_queries.sql</code></p>
+<pre>{"query": 1, "rows": 3, "median_ms": 0.05885, "p95_ms": 0.0751, "max_ms": 0.1804, "plan": [[10, 0, 36, "SEARCH o USING INTEGER PRIMARY KEY (rowid=?)"], [14, 0, 32, "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)"], [17, 0, 42, "SEARCH l USING PRIMARY KEY (order_id=?)"], [21, 0, 25, "SEARCH p USING INTEGER PRIMARY KEY (rowid=?)"], [24, 0, 28, "SEARCH cat USING INDEX sqlite_autoindex_categories_1 (category_code=?)"]]}
+{"query": 2, "rows": 24, "median_ms": 0.1027, "p95_ms": 0.128, "max_ms": 0.1674, "plan": [[11, 0, 32, "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)"], [15, 0, 58, "SEARCH o USING INDEX idx_orders_customer_id_order_date (customer_id=?)"], [20, 0, 42, "SEARCH l USING PRIMARY KEY (order_id=?)"], [24, 0, 25, "SEARCH p USING INTEGER PRIMARY KEY (rowid=?)"], [27, 0, 28, "SEARCH cat USING INDEX sqlite_autoindex_categories_1 (category_code=?)"]]}
+{"query": 3, "rows": 3, "median_ms": 0.29835, "p95_ms": 0.3622, "max_ms": 0.3998, "plan": [[10, 0, 108, "SCAN o"], [14, 0, 42, "SEARCH l USING PRIMARY KEY (order_id=?)"], [18, 0, 25, "SEARCH p USING INTEGER PRIMARY KEY (rowid=?)"], [21, 0, 0, "USE TEMP B-TREE FOR GROUP BY"]]}</pre>
+<p><code>python verify_normalized_db.py</code> (last line)</p>
+<pre>RESULT: ALL CHECKS PASSED</pre>
+
+<h2>8. Limitations</h2>
+<ul>
+  <li>Timings come from one laptop and one dataset of 1500 lines. They are sub-millisecond, so small differences between runs are mostly noise. Production numbers depend on hardware, data volume and concurrency.</li>
+  <li>No load test was done at larger volumes. The query plans show key searches for the two lookups, which is what should keep them fast as data grows, but this was not measured.</li>
+  <li>customer_city is stored as the current city, as the data dictionary describes. A city at the time of the order is not kept. If that is needed later it should be copied onto orders.</li>
+  <li>The schema is written for SQLite. Moving to another engine would need small type changes (for example DATE instead of TEXT for order_date).</li>
+  <li>No optimization beyond the two indexes above and ANALYZE was applied.</li>
+</ul>
+</body>
+</html>

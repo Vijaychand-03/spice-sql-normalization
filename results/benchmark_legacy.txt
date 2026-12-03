@@ -1,0 +1,3 @@
+﻿{"query": 1, "rows": 3, "median_ms": 0.111, "p95_ms": 0.1249, "max_ms": 0.1393, "plan": [[3, 0, 216, "SCAN sales_flat"], [22, 0, 0, "USE TEMP B-TREE FOR ORDER BY"]]}
+{"query": 2, "rows": 24, "median_ms": 0.15949999999999998, "p95_ms": 0.1783, "max_ms": 0.18, "plan": [[3, 0, 216, "SCAN sales_flat"], [22, 0, 0, "USE TEMP B-TREE FOR ORDER BY"]]}
+{"query": 3, "rows": 3, "median_ms": 0.28325, "p95_ms": 0.3962, "max_ms": 0.5034, "plan": [[7, 0, 216, "SCAN sales_flat"], [11, 0, 0, "USE TEMP B-TREE FOR GROUP BY"]]}

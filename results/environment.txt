@@ -1,0 +1,6 @@
+﻿OS: Microsoft Windows 11 Home Single Language (build 10.0.26300)
+CPU: AMD Ryzen 5 7520U with Radeon Graphics
+RAM: 15.2 GB
+Python: 3.15.2
+SQLite: 3.53.4
+Benchmarked: 2026-12-03 12:43 IST

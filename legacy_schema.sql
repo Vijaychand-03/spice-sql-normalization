@@ -1,0 +1,1 @@
+CREATE TABLE sales_flat (order_id INTEGER NOT NULL, order_date TEXT NOT NULL, customer_id INTEGER NOT NULL, customer_name TEXT NOT NULL, customer_city TEXT NOT NULL, product_id INTEGER NOT NULL, product_name TEXT NOT NULL, category_code TEXT NOT NULL, category_name TEXT NOT NULL, quantity INTEGER NOT NULL, unit_price_paise INTEGER NOT NULL, order_status TEXT NOT NULL);
