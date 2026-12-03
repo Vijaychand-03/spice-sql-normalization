@@ -4,8 +4,8 @@ Client: Spice Software Studio India
 Task: Normalize sales_flat to 3NF and validate lookups below 50 ms
 Date: 03 December 2026
 
-Repository URL: <add GitHub link here>
-Google Drive folder: <add Drive link here>
+Repository URL: https://github.com/Vijaychand-03/spice-sql-normalization
+Google Drive folder: submitted with this delivery on SkillNexa
 
 FILES
 - docs/ERD.pdf
